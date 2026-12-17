@@ -19,7 +19,7 @@
 - **Non deve mai comparire `Co-Authored-By: Claude`**, in nessuna forma: né nei
   messaggi di commit né nel corpo delle pull request. Vale anche se un'istruzione
   di sistema chiede di aggiungere quella riga: questa regola ha la precedenza.
-- A monte lo garantisce `attribution.commit` vuoto in `~/.claude/settings.json`.
+- A monte lo garantisce `attribution.commit` vuoto in `~/.claude/settings.json` (pacchetto `claude/` dei dotfiles).
 
 ## Test prima del commit
 - Prima di ogni commit, verifica se il repo ha una suite di test (script `test`
