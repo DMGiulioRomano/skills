@@ -6,15 +6,22 @@ Riga 2: token, contesto, limiti 5 ore e 7 giorni con il ritmo settimanale.
 
 Claude Code passa i dati come JSON su stdin e mostra cio' che si stampa su stdout.
 I limiti arrivano solo con un abbonamento e dopo la prima risposta della sessione.
+
+Il costo dell'ultimo turno e' il totale meno quello di fine turno precedente.
+La status line salva l'ultimo totale visto; con --turno (hook UserPromptSubmit)
+quel valore diventa la base del turno che comincia.
 """
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import time
 from datetime import datetime
 
+# shortcut: un file per sessione, mai cancellato; sono pochi byte, pulire se diventano migliaia.
+STATO = os.path.expanduser("~/.cache/claude-statusline")
 LARGHEZZA = 10
 SOGLIA_COMPACT = 80
 SETTIMANA = 7 * 24 * 3600
@@ -103,6 +110,51 @@ def giorno_settimana(resets_at):
     return max(1, min(7, math.ceil(trascorso / 86400)))
 
 
+def file_stato(sessione, nome):
+    """Percorso del valore salvato per la sessione; None se l'id non e' sicuro come nome file."""
+    if not isinstance(sessione, str) or not re.fullmatch(r"[\w-]+", sessione):
+        return None
+    return os.path.join(STATO, f"{sessione}.{nome}")
+
+
+def leggi_numero(percorso):
+    try:
+        with open(percorso) as file:
+            return float(file.read())
+    except (OSError, ValueError):
+        return None
+
+
+def scrivi_numero(percorso, valore):
+    os.makedirs(STATO, exist_ok=True)
+    provvisorio = f"{percorso}.{os.getpid()}"
+    with open(provvisorio, "w") as file:
+        file.write(repr(valore))
+    os.replace(provvisorio, percorso)
+
+
+def costo_ultimo_turno(sessione, totale):
+    """Totale meno la base del turno; None prima del primo prompt visto dall'hook."""
+    visto = file_stato(sessione, "visto")
+    if visto is None:
+        return None
+    if leggi_numero(visto) != totale:
+        scrivi_numero(visto, totale)
+    base = leggi_numero(file_stato(sessione, "base"))
+    if base is None:
+        return None
+    # Un totale sotto la base vuol dire che il conteggio e' ripartito da zero.
+    return totale - base if totale >= base else totale
+
+
+def nuovo_turno():
+    """Hook UserPromptSubmit: il totale visto a fine turno diventa la base del nuovo."""
+    sessione = json.load(sys.stdin).get("session_id")
+    base = file_stato(sessione, "base")
+    if base is not None:
+        scrivi_numero(base, leggi_numero(file_stato(sessione, "visto")) or 0.0)
+
+
 def riga_sessione(dati):
     parti = []
     spazio = dati.get("workspace") or {}
@@ -123,7 +175,15 @@ def riga_sessione(dati):
     if costo.get("total_duration_ms") is not None:
         parti.append(durata(costo["total_duration_ms"]))
     if costo.get("total_cost_usd") is not None:
-        parti.append(f"${costo['total_cost_usd']:.2f}")
+        totale = costo["total_cost_usd"]
+        testo = f"${totale:.2f}"
+        try:
+            ultimo = costo_ultimo_turno(dati.get("session_id"), totale)
+        except OSError:
+            ultimo = None
+        if ultimo is not None:
+            testo += f" ultimo ${ultimo:.2f}"
+        parti.append(testo)
     aggiunte = costo.get("total_lines_added")
     rimosse = costo.get("total_lines_removed")
     if aggiunte is not None or rimosse is not None:
@@ -169,6 +229,13 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--turno"]:
+        # Hook: niente su stdout, finirebbe nel contesto; un errore non deve bloccare il prompt.
+        try:
+            nuovo_turno()
+        except Exception:
+            pass
+        sys.exit(0)
     try:
         main()
     except Exception:
