@@ -10,8 +10,6 @@ AZW3/MOBI. I **manga** hanno un repo dedicato: segui il `CLAUDE.md` di
 `~/github/DMGiulioRomano/manga-library` (OCR, KCC, `Serie/Vol_NN`), questa skill
 serve lì solo per il trasferimento (sezione Kindle).
 
-Mac aziendale: niente dati personali lasciati sul Mac oltre il necessario.
-
 ## Strumenti
 
 - `bookfix` (dotfiles, `~/.local/bin`): metadati e nome `cognome-nome-titolo.ext`,
@@ -32,15 +30,20 @@ Mac aziendale: niente dati personali lasciati sul Mac oltre il necessario.
   - `reflow.py righe.txt out.html --title T --h2 REGEX` — riunisce in paragrafi un
     testo con una riga stampata per paragrafo e marca i titoli per l'indice.
 
-## Problemi noti di questo Mac (macOS 13)
+## Problemi noti
 
-- calibre 9.x è compilato per macOS 14: Qt non si carica. `ebook-meta` legge e
-  scrive (stampa un traceback su `QBuffer` ma salva: verifica rileggendo),
-  `ebook-convert` da HTML/EPUB funziona, **la lettura MOBI no** (usa
-  `mobi2html.py`), l'editor grafico ("Controlla libro") è inaffidabile.
-- `ebook-meta -d 1957-01-01` slitta all'anno prima per il fuso: usa `-06-15`.
+L'utente usa questa skill su più computer: controlla l'ambiente invece di
+darlo per scontato.
+
+- Se calibre è più recente di quanto il sistema supporti (es. calibre 9.x su
+  macOS 13), Qt non si carica: `ebook-meta` legge e scrive (stampa un traceback
+  su `QBuffer` ma salva: verifica rileggendo), `ebook-convert` da HTML/EPUB
+  funziona, **la lettura MOBI no** (usa `mobi2html.py`), l'editor grafico è
+  inaffidabile. Se vedi `ImportError … QBuffer`, sei in questo caso.
+- `ebook-meta -d 1957-01-01` può slittare all'anno prima per il fuso: usa `-06-15`.
 - `--rights` non esiste in `ebook-meta`.
-- `sed` è GNU (`sed -i` senza `''`). bash 5 in `/opt/local/bin`, niente Homebrew.
+- `bookfix` vuole bash ≥ 4 (su macOS `/bin/bash` è la 3.2: cerca una bash
+  recente da Homebrew o MacPorts). Controlla se `sed` è GNU o BSD prima di `sed -i`.
 
 ## Procedura
 
@@ -76,12 +79,16 @@ Mac aziendale: niente dati personali lasciati sul Mac oltre il necessario.
 
 ## Kindle
 
-- Via USB il Kindle è **MTP**: macOS non lo monta e non ci sono strumenti MTP.
-  Si usa il **server SSH di KOReader** (Strumenti → Altro → Server SSH, porta
-  2222, utente `root`). L'accesso è **solo a chiave**: `~/.ssh/id_ed25519` del Mac
-  è in `/mnt/us/koreader/settings/SSH/authorized_keys`. Non chiedere di attivare
-  "Login senza password"; se la chiave non va, chiedi all'utente di verificare.
-- IP variabile: prima `arp -an`, poi la porta 2222 sulla /24 della rete del Mac
+- Via USB il Kindle è **MTP**: macOS non lo monta come disco. Invece di
+  installare strumenti MTP si usa il **server SSH di KOReader** (Strumenti → Altro → Server SSH, porta
+  2222, utente `root`). L'accesso è **solo a chiave**: ogni computer usa la propria,
+  elencata in `/mnt/us/koreader/settings/SSH/authorized_keys`. Se la chiave di
+  questo computer non c'è (`Permission denied (publickey)`): chiedi all'utente di
+  attivare per un momento "Login senza password" e riavviare il server, entra
+  con password vuota (`SSH_ASKPASS` che stampa una riga vuota,
+  `SSH_ASKPASS_REQUIRE=force`), aggiungi la chiave pubblica senza duplicarla,
+  verifica l'accesso a chiave e chiedi di togliere subito la spunta.
+- IP variabile: prima `arp -an`, poi la porta 2222 sulla /24 della rete del computer
   (`nc -z -G 1 IP 2222` in parallelo). Il MAC Amazon inizia per `3c:e4:41`.
 - `scp -O -P 2222 …` (serve `-O`: niente sftp). Verifica con `md5sum` remoto.
 - Libri: `/mnt/us/documents/Libri/<cognome-nome>/<cognome-nome>-<titolo>.epub`
