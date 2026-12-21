@@ -21,3 +21,24 @@ Kindle), leggi il catalogo
 attivala con `skills/link-skill.sh <nome>`: è invocabile subito, senza riavvio.
 Consulta il catalogo quando serve a un **task**, non a ogni cambio di directory,
 e non tenerlo in contesto.
+
+## Scelte sull'ambiente di Claude Code
+
+Quando si decide come organizzare Claude Code o l'ambiente di lavoro (dove
+mettere un'istruzione: CLAUDE.md, rules, skill, hook, memoria, settings,
+plugin; creare o spostare una skill; cambiare cosa si carica e quando),
+prima di proporre una soluzione:
+
+1. Leggi la documentazione ufficiale **attuale** (agente `claude-code-guide`
+   o code.claude.com), non andare a memoria: queste funzioni cambiano spesso.
+2. Confronta le opzioni su: quando si caricano, quanto costano in contesto,
+   se scattano davvero nel caso concreto (cartella di lavoro, file fuori dal
+   progetto, modifiche via shell), se sono una garanzia o solo una richiesta.
+3. Tieni conto di come è organizzato l'ambiente: README di
+   `~/github/DMGiulioRomano/skills` (vault e core, rules collegate per file,
+   memoria non sincronizzata) e dotfiles (settings, script in `local-bin`).
+4. Presenta opzioni, pro e contro e una raccomandazione, citando le pagine
+   consultate. Decidi con l'utente prima di modificare.
+
+Non serve per modifiche minori: cambiare un'opzione o il testo di una skill
+esistente.
