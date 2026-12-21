@@ -33,8 +33,9 @@ worse signal than eight. When one fires, it should be because it belongs.
 ./sync-links.sh --prune         # one-off: unlink everything not in core.txt
 ```
 
-Activation is **hot**: a newly linked skill is invocable in the running
-session. A plain `sync-links.sh` never deactivates a skill you linked on
+Activation is **hot**: Claude Code watches `~/.claude/skills/`, so a newly
+linked skill is invocable in the running session (if it doesn't show up,
+`/reload-skills`). A plain `sync-links.sh` never deactivates a skill you linked on
 purpose — only `--prune` does, and that's for the one-time migration.
 
 Claude reaches for the vault on its own: a short section in the **global
@@ -42,11 +43,12 @@ Claude reaches for the vault on its own: a short section in the **global
 something not currently loaded, and to propose activating it. The catalog is
 read on demand, never held in context.
 
-It lives in `CLAUDE.md` rather than in `.claude/rules/` on purpose: rules are
-not reliably loaded every session (observed: `git-workflow.md` present,
-`zsh-autocomplete.md` absent, same format, both installed). `CLAUDE.md` always
-is — and a vault whose entry point silently fails to load is a vault you can
-never reach.
+A rule in `~/.claude/rules/` would work as well: per the
+[memory docs](https://code.claude.com/docs/en/memory), "Rules without `paths`
+frontmatter are loaded at launch with the same priority as
+`.claude/CLAUDE.md`". It stays in `CLAUDE.md` because it is the general entry
+point to the setup. (An earlier version of this README said rules were not
+reliably loaded; that contradicts the docs and was never reproduced.)
 
 ## Catalog
 
@@ -77,7 +79,9 @@ Skills are loaded by Claude Code from `~/.claude/skills/`. Core skills are
 symlinked there permanently, vault skills on demand — either way the repo stays
 the single source of truth across all your machines.
 
-Skill sources live in `vault/`, deliberately **not** in `.claude/skills/`: any
-directory named `.claude/skills/` inside a working directory is auto-discovered
-by Claude Code, which would load the whole vault into context and defeat the
-on-demand mechanism.
+Skill sources live in `vault/`, deliberately **not** in `.claude/skills/`.
+Claude Code loads `.claude/skills/` from the directory it starts in and its
+parents, and from directories added with `--add-dir` (the dotfiles'
+`settings.json` adds this repo through `additionalDirectories`), see the
+[skills docs](https://code.claude.com/docs/en/skills). The whole vault would
+then be loaded in every session, defeating the on-demand mechanism.
