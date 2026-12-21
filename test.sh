@@ -57,6 +57,19 @@ if bash "$REPO_DIR/link-skill.sh" "$VAULT1" >/dev/null 2>&1; then
 fi
 [[ "$(cat "$DST/$VAULT1")" == "locale" ]] || fail "file reale alterato"
 
+# migrazione: i vecchi link di CLAUDE.md e rules verso questo repo vanno tolti
+# (ora li installa lo stow dei dotfiles); link altrui e file reali restano.
+mkdir -p "$HOME/.claude/rules"
+ln -sfn "$REPO_DIR/.claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+ln -sfn "$REPO_DIR/.claude/rules/vecchia.md" "$HOME/.claude/rules/vecchia.md"
+ln -sfn "/altrove/dotfiles.md" "$HOME/.claude/rules/dotfiles.md"
+echo locale > "$HOME/.claude/rules/locale.md"
+bash "$REPO_DIR/sync-links.sh" >/dev/null
+[[ ! -L "$HOME/.claude/CLAUDE.md" ]] || fail "vecchio link CLAUDE.md non rimosso"
+[[ ! -L "$HOME/.claude/rules/vecchia.md" ]] || fail "vecchio link rule non rimosso"
+[[ -L "$HOME/.claude/rules/dotfiles.md" ]] || fail "rimosso un link che non punta al repo"
+[[ -f "$HOME/.claude/rules/locale.md" ]] || fail "rimossa una rule locale reale"
+
 # ---------------------------------------------------------------------------
 # Il check del corpo delle PR (.github/scripts/check_closing_keyword.py).
 # Qui non c'e' pytest, quindi la guardia e' questa: lo script esiste, rifiuta
