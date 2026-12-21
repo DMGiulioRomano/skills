@@ -15,7 +15,8 @@ va qui o nelle regole; le specificità di un repo vanno nel suo `./CLAUDE.md`.
 Le skill elencate nel tuo contesto sono solo un nucleo. Le altre stanno nel
 vault `~/github/DMGiulioRomano/skills/` e non le vedi finché non le attivi.
 Se un task sembra coperto da una skill che non hai (prosa italiana, scrittura
-accademica, triage GitHub, refactoring, PRD, Obsidian), leggi il catalogo
+accademica, triage GitHub, refactoring, PRD, Obsidian, libri/ebook/manga per il
+Kindle), leggi il catalogo
 `~/github/DMGiulioRomano/skills/CATALOG.md`, proponi la skill pertinente e
 attivala con `skills/link-skill.sh <nome>`: è invocabile subito, senza riavvio.
 Consulta il catalogo quando serve a un **task**, non a ogni cambio di directory,
