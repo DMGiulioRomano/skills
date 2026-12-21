@@ -1,6 +1,6 @@
 ---
 name: ebook-kindle
-description: Sistemare libri e manga per il Kindle dell'utente (KOReader) — controllo qualità di EPUB/MOBI/PDF senza aprirli, metadati e nomi con calibre e bookfix, confronto tra più versioni dello stesso libro, riparazione di EPUB da scansione (paragrafi spezzati, indice, OCR), trasferimento sul Kindle via SSH. Usare quando si parla di libri, ebook, epub, mobi, calibre, Kindle, KOReader, libreria, manga da mettere sull'e-reader.
+description: Libri, ebook (EPUB/MOBI/PDF) e manga per il Kindle con KOReader: calibre, metadati e nomi (bookfix), controllo qualità senza aprirli, confronto tra versioni, riparazione di EPUB da scansione, trasferimento sul Kindle via SSH. Usare quando si parla di libri, ebook, Kindle, KOReader, calibre o manga da mettere sull'e-reader.
 ---
 
 # Libri e manga per il Kindle

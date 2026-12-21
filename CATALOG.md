@@ -14,7 +14,7 @@ non elencato qui per non sporcare il diff a ogni attivazione).
 | `design-an-interface` | Generate multiple radically different interface designs for a module using parallel sub-agents. Use when user wants to design an API, explore interface options, |
 | `domain-model` | Grilling session that challenges your plan against the existing domain model, sharpens terminology, and updates documentation (CONTEXT.md, ADRs) inline as decis |
 | `domain-modeling` | Build and sharpen a project's domain model. Use when the user wants to pin down domain terminology or a ubiquitous language, record an architectural decision, o |
-| `ebook-kindle` | Sistemare libri e manga per il Kindle dell'utente (KOReader) — controllo qualità di EPUB/MOBI/PDF senza aprirli, metadati e nomi con calibre e bookfix, confront |
+| `ebook-kindle` | Libri, ebook (EPUB/MOBI/PDF) e manga per il Kindle con KOReader: calibre, metadati e nomi (bookfix), controllo qualità senza aprirli, confronto tra versioni, ri |
 | `edit-article` | Edit and improve articles by restructuring sections, improving clarity, and tightening prose. Use when user wants to edit, revise, or improve an article draft. |
 | `gdrive-sync` | Download files from Google Drive into the current local project. Files on Drive are organized under ClaudeCode/<github-owner>/<repo-name>/ mirroring the local s |
 | `git-guardrails-claude-code` | Set up Claude Code hooks to block dangerous git commands (push, reset --hard, clean, branch -D, etc.) before they execute. Use when user wants to prevent destru |
